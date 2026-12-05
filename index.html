@@ -161,6 +161,9 @@ body:not(.touch) .ico::after{content:'E';inset:0;background:none;box-shadow:none
 .pdots{display:flex;gap:10px;justify-content:center;margin:4px 0 18px}.pdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}.pdots i.on{background:var(--stamp)}
 @media(max-width:500px){.keyPop small{font-size:16px!important;letter-spacing:.12em!important;white-space:nowrap}}
 .ktalk{background:#fee500!important;color:#191600!important;border-color:#fee500!important;margin-left:8px}
+#tAct{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}#tAct.ready{background:rgba(255,166,64,.92);border-color:#ffd9a0;box-shadow:0 0 0 4px rgba(255,166,64,.25),0 0 26px rgba(255,166,64,.65);transform:scale(1.08);animation:actPulse 1.2s ease-in-out infinite}#tAct.ready::after{background:#1a1208}
+@keyframes actPulse{50%{box-shadow:0 0 0 9px rgba(255,166,64,.08),0 0 34px rgba(255,166,64,.8)}}
+.ico{transition:color .2s}
 </style>
 </head>
 <body>
@@ -663,7 +666,7 @@ function save(){try{localStorage.setItem('snowvillage',JSON.stringify(store));}c
 function updCount(){const c=document.getElementById('giftN');if(c)c.textContent=found+' / 5';}
 const ICO='<i class="ico"></i>';
 function icoH(s){s=String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');return s.replace(/^E · /,ICO+'· ').replace('{E}',ICO);}
-let hintLast=null;function setHint(s){s=s||'';if(s===hintLast)return;hintLast=s;$('#hint').innerHTML=icoH(s);}
+let hintLast=null;function setHint(s){s=s||'';if(s===hintLast)return;hintLast=s;$('#hint').innerHTML=icoH(s);const b=$('#tAct');if(b)b.classList.toggle('ready',s.startsWith('E · '));}
 let toastT=0;function toast(msg,dur=3){const t=$('#toast');t.innerHTML=icoH(msg);t.classList.add('show');toastT=dur;}
 
 /* ---------- 입력 ---------- */
