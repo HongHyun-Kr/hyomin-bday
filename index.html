@@ -812,6 +812,7 @@ function updatePlayer(dt){
   avatar.position.set(P.x,height(P.x,P.z),P.z);avatar.rotation.y=P.yaw+Math.PI;
   const swing=moved>0.0001?Math.sin(P.bob*3)*.48:0; legs[0].rotation.x=swing;legs[1].rotation.x=-swing;arms[0].rotation.x=-swing*.65;arms[1].rotation.x=swing*.65;
   const target=new THREE.Vector3(P.x-f.x*5.8,y+2.7-P.pitch*2,P.z-f.z*5.8);camera.position.lerp(target,1-Math.exp(-dt*12));camera.lookAt(P.x+f.x*1.8,y+.25,P.z+f.z*1.8);
+  if(window.__dbgCam&&!indoors){camera.position.set(...__dbgCam[0]);camera.lookAt(...__dbgCam[1]);}
 }
 /* birthday village */
 function B(g,w,h,d,c,x,y,z){const m=part(g,box(w,h,d),c,x,y,z);m.receiveShadow=true;return m;}
@@ -1595,7 +1596,7 @@ function wrapText(g,t,x,y,maxW,lh){const words=[...t];let line='',yy=y;for(const
 function makeWishSign(text){const c=document.createElement('canvas');c.width=600;c.height=780;const g=c.getContext('2d');g.fillStyle='#f8f0dc';g.fillRect(0,0,600,780);
   for(let y=150;y<720;y+=60){g.fillStyle='rgba(140,110,80,.22)';g.fillRect(40,y,520,2);}
   g.fillStyle='#c2502e';g.font="56px Galmuri11, sans-serif";g.textAlign='center';g.fillText('소원',300,100);
-  g.fillStyle='#2a1f18';g.font="62px 'Nanum Pen Script',cursive";g.textAlign='center';wrapText(g,text,300,200,500,60);
+  g.fillStyle='#2a1f18';g.font="54px Gaegu,'Nanum Pen Script',cursive";g.textAlign='center';wrapText(g,text,300,205,420,60);
   g.fillStyle='#8a6a4a';g.font="30px Galmuri11, sans-serif";g.fillText(`${filmDate.replace("'",'20').replace(/ +/g,'.')} · 이효민`,300,745);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   const grp=new THREE.Group();const wood=MS(0x6b4a30,.7);
@@ -1645,7 +1646,9 @@ function startEnding(){fx.door();setTimeout(()=>fx.shutter(),900);state='quest';
   const shotA=photoShot([[x0+.55,h0+1.55,z0+4.5],[x0+.55,h0+1.2,z0-.3]]);
   // 2) 마을 현수막 앞
   x0=0;z0=-.3;h0=stagePhoto(x0,z0,1.95);
+  const hid=[...bigCakes.map(c=>c.g),...bigCakes.filter(c=>c.splat).map(c=>c.splat),...chunks.map(c=>c.m)].filter(o=>o.visible);hid.forEach(o=>o.visible=false);
   const shotB=photoShot([[x0+.4,h0+1.55,z0+5.3],[x0+.4,h0+2.45,z0-1]]);
+  hid.forEach(o=>o.visible=true);
   Promise.all([composePhoto(shotB),composePhoto(shotA)]).then(urls=>{const e=$('#ending');
     e.innerHTML=`<div class="endWrap"><div class="tag">${MSG.endTag}</div><h1 class="osd">${MSG.endTitle}</h1><div class="pstrip" id="pstrip">${urls.map((u,i)=>`<img class="photo" src="${u}" alt="기념사진 ${i+1}">`).join('')}</div><div class="pdots">${urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${MSG.endText?`<p>${MSG.endText}</p>`:''}<div class="endBtns"><a class="vbtn" id="psave" download="이효민_생일_1.jpg" href="${urls[0]}">⤓ 저장</a><button class="vbtn ktalk" id="pshare">카톡 공유</button><button class="vbtn" onclick="location.reload()">◀◀ REWIND</button></div></div>`;
     e.classList.remove('hidden');const st=$('#pstrip'),dots=[...e.querySelectorAll('.pdots i')],sv=$('#psave');
