@@ -164,6 +164,7 @@ body:not(.touch) .ico::after{content:'E';inset:0;background:none;box-shadow:none
 #tAct{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}#tAct.ready{background:rgba(255,166,64,.92);border-color:#ffd9a0;box-shadow:0 0 0 4px rgba(255,166,64,.25),0 0 26px rgba(255,166,64,.65);transform:scale(1.08);animation:actPulse 1.2s ease-in-out infinite}#tAct.ready::after{background:#1a1208}
 @keyframes actPulse{50%{box-shadow:0 0 0 9px rgba(255,166,64,.08),0 0 34px rgba(255,166,64,.8)}}
 .ico{transition:color .2s}
+.memo.pink{background:#ffd1e0;color:#4a1f2e;transform:rotate(2.5deg)}
 </style>
 </head>
 <body>
@@ -209,6 +210,12 @@ body:not(.touch) .ico::after{content:'E';inset:0;background:none;box-shadow:none
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* 오디오 컨텍스트 추적: 다른 앱/탭 갔다 오면 다시 깨우기 */
+const __ACS=[];{const O=window.AudioContext||window.webkitAudioContext;if(O){const W=function(...a){const c=new O(...a);__ACS.push(c);return c;};W.prototype=O.prototype;window.AudioContext=W;window.webkitAudioContext=W;}}
+function resumeAudio(){__ACS.forEach(c=>{try{if(c.state!=='running'&&c.state!=='closed')c.resume().catch(()=>{});}catch(e){}});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumeAudio();setTimeout(resumeAudio,300);}});
+addEventListener('pageshow',resumeAudio);addEventListener('focus',resumeAudio);
+['pointerdown','touchend','keydown','click'].forEach(ev=>addEventListener(ev,resumeAudio,{capture:true,passive:true}));
 {
 'use strict';
 const $=s=>document.querySelector(s);
@@ -1007,7 +1014,7 @@ const MSG={
   enter:'입장ㅋㅋ 돌아다녀보삼 ㅎㅎ',
   wish:n=>`소원을 빌어보자… ${n}`, blow:'후~~(아입냄새.)', bigSub:'소원 꼭 이루어지길^^', relight:'',
   fridge1:'크초생 100개 너 다 머거^^', fridge2:'큼큼',
-  tvOn:'TV 켜는 중… 유튜브로 이동', tvBlocked:'앱 연결 막힘 퓌벌. 대신 아래 버튼 ㄱㄱ', tvOff:'한창 잘 보고 있는데 왜 끄는데~',
+  tvOn:'TV 켜는 중… 유튜브로 이동', tvBlocked:'링크 막힘 퓌벌.', tvOff:'한창 잘 보고 있는데 왜 끄는데~',
   sofa:'아 좋다 편하다', bed:'5분만 눕자 ㄹㅇ 5분만', bench:'',
   recOn:'♪', recOff:'off~',
   curLiv:'밖에 눈 온다 응 구라야', curKit:'아우 추워', curBed:'홍대 흥에취한범에서 헌팅하기 딱 좋은 날이네',
@@ -1019,9 +1026,10 @@ const MSG={
   sink:'설거지 하고 나가야되', stove:'미역국 풀풀풀 끼리는 중. 생일엔 미역국이지',
   lamp:'', gallery:'둘 째 효 민 생 일',
   banner:'이효민 생축', callig:'천하제일 이효민의 생일 축하',
-  wishTop:'MAKE A WISH', wishQ:'소원 적으삼. 진지하게.', wishPh:'케이크한테만 말할게…', wishBtn:'후~~(아입내.) 촛불 끄기', wishDefault:'윾이시비 연말에 모일 수 있길...',
+  wishTop:'MAKE A WISH', wishQ:'소원 적으삼. 진지하게.', wishPh:'케이크한테만 말할게…', wishBtn:'후~~ 촛불 끄기', wishDefault:'윾이시비 연말에 모일 수 있길...',
   couponTitle:'구디별밤 같이 가주기 쿠폰', couponLines:['이효민 전용 · 3인 1매','사용법: 나한테 이 화면 보여주기','유효기간: 아흔 전까지 (건강 이슈)'], couponStamp:'같이 가줌 ✓', couponAdmit:'ADMIT TWO', couponNo:'No.1206',
   memo:['이미 봤겠지만...','사급열 몰아보기 나왔더라고.','생일 맞아 신작이 뜨면 좋겠지만...','감상하구 나가..^^'],
+  hayeon:['응. 하연이도 잘 왔고','올해 고생 많았따.','러뷰.'],
   splat:'뿌직!', tv2On:'벽걸이 TV 켜는 중… 유튜브로 이동',
   letterSave:'⤓ 이미지로 저장', letterDone:'■ 다 읽었슈', letterSign:'- 윾이시비 막내 홍현이가.',
   photoCap:'천하제일 이효민의 생일', saveHint:'↑ 사진 꾹 눌러서 저장해', saveHintPC:'↑ 사진 우클릭 → 이미지 저장',
@@ -1314,6 +1322,20 @@ mk(new THREE.BoxGeometry(.3,.2,.22),MS(0x2f4a5a,.7),-.45,.88,-.1,desk);mk(new TH
 const envT=cvT(128,84,(g,w,h)=>{g.fillStyle='#d6bd92';g.fillRect(0,0,w,h);g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(w/2,h*.6);g.lineTo(w,0);g.stroke();g.fillStyle='#9b2b33';g.beginPath();g.arc(w/2,h*.6,9,0,6.28);g.fill();g.fillStyle='#f2b9a2';g.font='12px serif';g.textAlign='center';g.fillText('♥',w/2,h*.6+4);});
 const env3=mk(new THREE.BoxGeometry(.34,.012,.22),[M.cream,M.cream,MS(0xffffff,.8,{map:envT}),M.cream,M.cream,M.cream],.12,.79,.02,desk);env3.rotation.y=.2;
 const envGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd27a,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));envGlow.scale.set(.6,.6,1);envGlow.position.set(.12,.85,.02);desk.add(envGlow);
+
+/* 하연이 곰돌이 + 쪽지 (책상 왼쪽) */
+const hayeon=new THREE.Group();hayeon.position.set(.58,0,-3.3);hayeon.rotation.y=-Math.PI/2;IG.add(hayeon);
+{const crate=mk(rbox(.5,.46,.46,.03),M.woodL,0,.23,0,hayeon);for(const y of[.12,.34])mk(new THREE.BoxGeometry(.51,.02,.47),MS(0x8a6440,.8),0,y,0,hayeon);
+ const fur=MS(0xa8754a,.95),cream=MS(0xf1dcc0,.9),blk=MS(0x1c1614,.3);const b=new THREE.Group();b.position.set(0,.46,0);hayeon.add(b);
+ mk(new THREE.SphereGeometry(.16,18,14),fur,0,.15,0,b).scale.set(1,1.1,.9);mk(new THREE.SphereGeometry(.09,14,10),cream,0,.13,.11,b).scale.set(1,1.1,.5);
+ mk(new THREE.SphereGeometry(.13,18,14),fur,0,.4,0,b);for(const s of[-1,1]){mk(new THREE.SphereGeometry(.05,10,8),fur,s*.1,.5,0,b);mk(new THREE.SphereGeometry(.028,8,6),cream,s*.1,.5,.02,b);
+   mk(new THREE.SphereGeometry(.06,10,8),fur,s*.14,.2,.06,b).scale.set(1,1.3,1);const lg=mk(new THREE.SphereGeometry(.065,10,8),fur,s*.09,.03,.12,b);lg.scale.set(1,.8,1.4);mk(new THREE.SphereGeometry(.018,8,6),blk,s*.045,.43,.115,b);}
+ mk(new THREE.SphereGeometry(.05,12,10),cream,0,.37,.11,b).scale.set(1.1,.8,.8);mk(new THREE.SphereGeometry(.018,8,6),blk,0,.385,.155,b);
+ const bow=MS(0xf08bb0,.6);for(const s of[-1,1]){const w=mk(new THREE.ConeGeometry(.04,.07,10),bow,s*.04,.27,.12,b);w.rotation.z=s*Math.PI/2;}mk(new THREE.SphereGeometry(.02,8,6),bow,0,.27,.13,b);
+ const nt=cvT(128,112,(g,w,h)=>{g.fillStyle='#ffd1e0';g.fillRect(0,0,w,h);g.fillStyle='#c2557a';g.font="bold 26px Gaegu, 'Nanum Pen Script', cursive";g.textAlign='center';g.fillText('To. 하연',w/2,48);g.font="34px serif";g.fillText('♥',w/2,92);});
+ const note=new THREE.Mesh(new THREE.PlaneGeometry(.14,.12),MS(0xffffff,.8,{map:nt}));note.position.set(0,.14,.2);note.rotation.set(-.15,0,.12);b.add(note);}
+const hyGlow=glow(.45,.75,-3.3,0xffa6c8,.7,.4);blockBox(.33,.9,-3.55,-3.05);
+function openHayeon(){fx.paper();openPop(`<div class="memo pink">${MSG.hayeon.map(l=>`<p>${l}</p>`).join('')}</div>`,null,true);}
 const dl2=new THREE.Group();dl2.position.set(.5,.78,-.15);desk.add(dl2);mk(new THREE.CylinderGeometry(.06,.07,.02,12),M.brass,0,.01,0,dl2);mk(new THREE.CylinderGeometry(.008,.008,.35,6),M.brass,0,.18,0,dl2);mk(new THREE.ConeGeometry(.08,.1,16,1,true),M.brass,-.04,.36,0,dl2);
 const dchair=new THREE.Group();dchair.position.set(-.25,0,-2.0);IG.add(dchair);mk(rbox(.46,.05,.44,.02),M.woodD,0,.46,0,dchair);mk(rbox(.05,.5,.46,.02),M.woodD,-.21,.74,0,dchair);for(const s of[-1,1])for(const t of[-1,1])mk(new THREE.CylinderGeometry(.02,.018,.46,8),M.woodD,s*.18,.23,t*.18,dchair);
 blob(.5,-2,.9,1.6,.3);blockBox(.15,.95,-2.7,-1.3);
@@ -1459,6 +1481,7 @@ const ITEMS=[
  {x:-2.5,z:-4.9,r:.9,lab:()=>'E · 스탠드 켜고 끄기',act:toggleLamps},
  {x:-5.9,z:-4.9,r:.9,lab:()=>'E · 스탠드 켜고 끄기',act:toggleLamps},
  {x:-.35,z:-2.0,r:1.1,lab:()=>'E · 비밀 편지ㅎㅎ 열기',act:openLetter},
+ {x:-.15,z:-3.3,r:.8,lab:()=>'E · 하연이 쪽지 보기',act:openHayeon},
  {x:-1.4,z:-5.1,r:1.0,lab:()=>winBed.open?'E · 커튼 치기':'E · 커튼 열기',act:()=>toggleCurtain(winBed,MSG.curBed,MSG.curBedC)},
  {x:-6.7,z:-2.3,r:1.1,lab:()=>'E · 옷장 열기 (옷 갈아입기)',act:changeOutfit},
  {x:-6.8,z:-4.8,r:.9,lab:()=>'E · 화분에 물 주기',act:()=>waterPlant(2)},
@@ -1555,7 +1578,7 @@ function indoorFrame(dt){
   if(sinkT>0){sinkT-=dt;if(Math.random()<dt*12)spawnFX('drop',4.4,.92,.42,1);if(sinkT<=0)water.visible=false;}
   if(stoveT>0){stoveT-=dt;lid.position.y=.19+Math.abs(Math.sin(clock*25))*.012;lid.rotation.z=Math.sin(clock*20)*.04;if(Math.random()<dt*10)spawnFX('steam',5.83,1.2,.54);}else{lid.position.y=.19;lid.rotation.z=0;}
   if(wardT>0){wardT-=dt;const o=Math.sin(Math.min(1,(1.2-wardT)/1.2)*Math.PI)*1.3;wDoors.forEach(d=>d.g.rotation.y=-d.s*o);}
-  envGlow.material.opacity=.35+Math.sin(clock*3)*.2;lidPivot.rotation.x=lerp(lidPivot.rotation.x,lidOpen?-1.7:0,Math.min(1,dt*5));if(memoGlow.visible)memoGlow.material.opacity=.25+Math.sin(clock*3)*.15;if(tableHat.sp.visible)tableHat.sp.material.opacity=.3+Math.sin(clock*2.5)*.18;
+  envGlow.material.opacity=.35+Math.sin(clock*3)*.2;hyGlow.material.opacity=.22+Math.sin(clock*2.6+1)*.14;lidPivot.rotation.x=lerp(lidPivot.rotation.x,lidOpen?-1.7:0,Math.min(1,dt*5));if(memoGlow.visible)memoGlow.material.opacity=.25+Math.sin(clock*3)*.15;if(tableHat.sp.visible)tableHat.sp.material.opacity=.3+Math.sin(clock*2.5)*.18;
   updFX(dt);
   renderer.toneMappingExposure=.82;
   renderer.render(iscene,icam);
@@ -1624,10 +1647,12 @@ function startEnding(){fx.door();setTimeout(()=>fx.shutter(),900);state='quest';
   x0=0;z0=-.3;h0=stagePhoto(x0,z0,1.95);
   const shotB=photoShot([[x0+.4,h0+1.55,z0+5.3],[x0+.4,h0+2.45,z0-1]]);
   Promise.all([composePhoto(shotB),composePhoto(shotA)]).then(urls=>{const e=$('#ending');
-    e.innerHTML=`<div class="endWrap"><div class="tag">${MSG.endTag}</div><h1 class="osd">${MSG.endTitle}</h1><div class="pstrip" id="pstrip">${urls.map((u,i)=>`<img class="photo" src="${u}" alt="기념사진 ${i+1}">`).join('')}</div><div class="pdots">${urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${MSG.endText?`<p>${MSG.endText}</p>`:''}<div class="endBtns"><a class="vbtn" id="psave" download="이효민_생일_1.jpg" href="${urls[0]}">⤓ 저장</a><button class="vbtn ktalk" onclick="kakaoShare()">카톡 공유</button><button class="vbtn" onclick="location.reload()">◀◀ REWIND</button></div></div>`;
+    e.innerHTML=`<div class="endWrap"><div class="tag">${MSG.endTag}</div><h1 class="osd">${MSG.endTitle}</h1><div class="pstrip" id="pstrip">${urls.map((u,i)=>`<img class="photo" src="${u}" alt="기념사진 ${i+1}">`).join('')}</div><div class="pdots">${urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${MSG.endText?`<p>${MSG.endText}</p>`:''}<div class="endBtns"><a class="vbtn" id="psave" download="이효민_생일_1.jpg" href="${urls[0]}">⤓ 저장</a><button class="vbtn ktalk" id="pshare">카톡 공유</button><button class="vbtn" onclick="location.reload()">◀◀ REWIND</button></div></div>`;
     e.classList.remove('hidden');const st=$('#pstrip'),dots=[...e.querySelectorAll('.pdots i')],sv=$('#psave');
     st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',i===j));sv.href=urls[i]||urls[0];sv.download=`이효민_생일_${i+1}.jpg`;},{passive:true});
-    dots.forEach((d,j)=>d.onclick=()=>st.scrollTo({left:j*st.clientWidth,behavior:'smooth'}));});
+    dots.forEach((d,j)=>d.onclick=()=>st.scrollTo({left:j*st.clientWidth,behavior:'smooth'}));
+    const files=urls.map((u,i)=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new File([a],`이효민_생일_${i+1}.jpg`,{type:'image/jpeg'});});
+    $('#pshare').onclick=()=>{const i=Math.round(st.scrollLeft/st.clientWidth)||0;sharePhoto(files[i]);};});
   endingFreeze=true;}
 let endingFreeze=false;
 
@@ -1717,6 +1742,11 @@ scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.geometry&&o.geom
 
 
 /* 카카오톡 공유 */
+function sharePhoto(file){
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return;}}catch(e){}
+  try{if(window.Kakao){if(!Kakao.isInitialized())Kakao.init('5546a7abe7fa9bbf733adb65c833a2b5');
+    Kakao.Share.uploadImage({file:[file]}).then(r=>{const u=r.infos.original;Kakao.Share.sendDefault({objectType:'feed',content:{title:'윾이시비 마을',description:'12월 06일에 태어난 미녀를 축복하다.',imageUrl:u.url,imageWidth:u.width,imageHeight:u.height,link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}},buttons:[{title:'드가보자',link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}}]});}).catch(()=>kakaoShare());return;}}catch(e){}
+  kakaoShare();}
 const SHARE_URL='https://honghyun-kr.github.io/hyomin-bday/';
 function kakaoShare(){try{if(window.Kakao){if(!Kakao.isInitialized())Kakao.init('5546a7abe7fa9bbf733adb65c833a2b5');
   Kakao.Share.sendDefault({objectType:'feed',content:{title:'윾이시비 마을',description:'12월 06일에 태어난 미녀를 축복하다.',imageUrl:SHARE_URL+'og.jpg',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}},buttons:[{title:'드가보자',link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}}]});return;}}catch(e){}
