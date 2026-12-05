@@ -13,6 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js" crossorigin="anonymous" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Nanum+Pen+Script&family=VT323&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
@@ -159,6 +160,7 @@ body:not(.touch) .ico::after{content:'E';inset:0;background:none;box-shadow:none
 .pstrip .photo{flex:0 0 100%;width:100%;max-height:62dvh;object-fit:contain;scroll-snap-align:center;-webkit-touch-callout:default;user-select:auto}
 .pdots{display:flex;gap:10px;justify-content:center;margin:4px 0 18px}.pdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}.pdots i.on{background:var(--stamp)}
 @media(max-width:500px){.keyPop small{font-size:16px!important;letter-spacing:.12em!important;white-space:nowrap}}
+.ktalk{background:#fee500!important;color:#191600!important;border-color:#fee500!important;margin-left:8px}
 </style>
 </head>
 <body>
@@ -189,6 +191,7 @@ body:not(.touch) .ico::after{content:'E';inset:0;background:none;box-shadow:none
     <h1>윾이시비<br>마을</h1>
     <p class="sub">12/06 에 태어난 미녀를 축복하다</p>
     <button id="enter" class="vbtn solid">▶ 드가보자</button>
+    <button class="vbtn ktalk" onclick="kakaoShare()">카톡 공유</button>
     <p class="keys" id="keysTxt">WASD 이동 · Shift 달리기 · E 상호작용</p>
   </div>
 </div>
@@ -1619,7 +1622,7 @@ function startEnding(){fx.door();setTimeout(()=>fx.shutter(),900);state='quest';
   x0=0;z0=-.3;h0=stagePhoto(x0,z0,1.95);
   const shotB=photoShot([[x0+.4,h0+1.55,z0+5.3],[x0+.4,h0+2.45,z0-1]]);
   Promise.all([composePhoto(shotB),composePhoto(shotA)]).then(urls=>{const e=$('#ending');
-    e.innerHTML=`<div class="endWrap"><div class="tag">${MSG.endTag}</div><h1 class="osd">${MSG.endTitle}</h1><div class="pstrip" id="pstrip">${urls.map((u,i)=>`<img class="photo" src="${u}" alt="기념사진 ${i+1}">`).join('')}</div><div class="pdots">${urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${MSG.endText?`<p>${MSG.endText}</p>`:''}<div class="endBtns"><a class="vbtn" id="psave" download="이효민_생일_1.jpg" href="${urls[0]}">⤓ 저장</a><button class="vbtn" onclick="location.reload()">◀◀ REWIND</button></div></div>`;
+    e.innerHTML=`<div class="endWrap"><div class="tag">${MSG.endTag}</div><h1 class="osd">${MSG.endTitle}</h1><div class="pstrip" id="pstrip">${urls.map((u,i)=>`<img class="photo" src="${u}" alt="기념사진 ${i+1}">`).join('')}</div><div class="pdots">${urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${MSG.endText?`<p>${MSG.endText}</p>`:''}<div class="endBtns"><a class="vbtn" id="psave" download="이효민_생일_1.jpg" href="${urls[0]}">⤓ 저장</a><button class="vbtn ktalk" onclick="kakaoShare()">카톡 공유</button><button class="vbtn" onclick="location.reload()">◀◀ REWIND</button></div></div>`;
     e.classList.remove('hidden');const st=$('#pstrip'),dots=[...e.querySelectorAll('.pdots i')],sv=$('#psave');
     st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',i===j));sv.href=urls[i]||urls[0];sv.download=`이효민_생일_${i+1}.jpg`;},{passive:true});
     dots.forEach((d,j)=>d.onclick=()=>st.scrollTo({left:j*st.clientWidth,behavior:'smooth'}));});
@@ -1710,6 +1713,12 @@ function updBigCakes(dt){{const dz=camera.position.z+1.2,btw=dz>0&&P.z<-1.5&&Mat
 /* 풍선 반짝이게 */
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.radius===.38&&[0xd84b80,0xd5b36b,0x7db7b3].includes(o.material.color.getHex())){o.material.roughness=.22;o.material.metalness=.08;}});
 
+
+/* 카카오톡 공유 */
+const SHARE_URL='https://honghyun-kr.github.io/hyomin-bday/';
+function kakaoShare(){try{if(window.Kakao){if(!Kakao.isInitialized())Kakao.init('5546a7abe7fa9bbf733adb65c833a2b5');
+  Kakao.Share.sendDefault({objectType:'feed',content:{title:'윾이시비 마을',description:'12월 06일에 태어난 미녀를 축복하다.',imageUrl:SHARE_URL+'og.jpg',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}},buttons:[{title:'드가보자',link:{mobileWebUrl:SHARE_URL,webUrl:SHARE_URL}}]});return;}}catch(e){}
+  try{navigator.clipboard.writeText(SHARE_URL).then(()=>toast('링크 복사 완료! 카톡에 붙여넣기 ㄱㄱ',2.5),()=>toast(SHARE_URL,4));}catch(e){toast(SHARE_URL,4);}}
 /* ============ 효과음 (WebAudio 합성) ============ */
 const fx=(()=>{let A=null,N=null,out=null;
 function ac(){if(!sndOn)return null;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();N=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=N.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;out=A.createGain();out.gain.value=.85;out.connect(A.destination);}if(A.state==='suspended')A.resume();}catch(e){return null;}return A;}
